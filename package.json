@@ -1,0 +1,22 @@
+{
+  "name": "onehr-playwright",
+  "version": "1.0.0",
+  "description": "Playwright automation framework (JavaScript) — learning project",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10"
+  }
+}
