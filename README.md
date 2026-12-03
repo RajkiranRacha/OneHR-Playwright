@@ -1,3 +1,4 @@
+
 # OneHR Playwright Automation Framework (Learning Project)
 
 > Status: **Phase 1 — Introduction to Playwright** (in progress). This README will be filled in section by section as the framework is built. See `LEARNING_TRACKER.md` for phase-by-phase progress.
@@ -36,3 +37,7 @@ _To be added once UI automation begins._
 
 ## Future Enhancements
 _To be tracked as the project matures._
+=======
+# OneHR-Playwright
+Playwright UI Automation Framework for OneHR
+
