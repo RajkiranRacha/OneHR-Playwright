@@ -141,6 +141,59 @@ test('user can log in with valid credentials', async ({ page }) => {
 
 ---
 
+## 7. Addendum — Two Things That Confused Us While Building This
+
+These came up debugging the real test, worth keeping as reference.
+
+### 7.1 How does `.fill(email)` end up typing the real `.env` credentials?
+
+This is just how JavaScript **function parameters** work — the names `email`/`password` inside `login()` are local labels for *whatever value gets passed in at the call site*. They have no link to any other variable named `email` or `password` anywhere else in the codebase. Arguments are matched to parameters **by position**, not by name:
+
+```js
+// login.spec.js — the call site
+await loginPage.login(process.env.TEST_EMAIL, process.env.TEST_PASSWORD);
+//                     ^^^^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^^^^^^^^^^^^^
+//                     1st argument             2nd argument
+```
+
+```js
+// LoginPage.js — the function definition
+async login(email, password){
+//          ^^^^^  ^^^^^^^^
+//          1st parameter   2nd parameter
+    await this.emailInput.fill(email);       // fills whatever was passed as the 1st argument
+    await this.passwordInput.fill(password); // fills whatever was passed as the 2nd argument
+}
+```
+
+| Position | Argument at the call site | Parameter name inside `login()` | What it actually holds at runtime |
+|---|---|---|---|
+| 1st | `process.env.TEST_EMAIL` | `email` | the string `dotenv` loaded from `.env`'s `TEST_EMAIL` |
+| 2nd | `process.env.TEST_PASSWORD` | `password` | the string `dotenv` loaded from `.env`'s `TEST_PASSWORD` |
+
+By the time `login()` runs, `email` is just a local variable holding that exact string — `.fill(email)` types *whatever is in that variable*, regardless of what it's named. Renaming the parameters to `x`/`y` would behave identically; the descriptive names (`email`/`password`) exist purely for readability, not function.
+
+### 7.2 Why `getByLabel` for the email field but `getByRole('textbox', ...)` for password?
+
+Both fields are `<input>` text controls, but the two locator strategies search for different things — and the app's real markup made them behave differently:
+
+| Strategy | What it actually searches for |
+|---|---|
+| `getByLabel('X')` | The form control **associated with a `<label>`** whose text is `X` (via `<label for="id">`, or the input nested inside the label) |
+| `getByRole('textbox', {name:'X'})` | Any element with ARIA **role `textbox`** (a real text/password `<input>`) whose **accessible name** is `X` |
+
+The email field's `<label>` pointed to exactly one element (the email input), so `getByLabel('Email address')` was unambiguous. The password field's `<label>`, on this app, wraps **two** controls — the password `<input>` *and* the "Show password" eye-icon `<button>` next to it (a common UI pattern). So `getByLabel('Password')` matched both, and Playwright's strict-mode error showed it plainly:
+
+```
+getByLabel('Password') resolved to 2 elements:
+  1) <input type="password" .../>         — role: textbox
+  2) <button aria-label="Show password">  — role: button
+```
+
+`getByRole('textbox', {name:'Password'})` adds a **second filter on top of the accessible name**: "only elements whose ARIA role is `textbox`." The eye-icon button's role is `button`, so it's excluded, leaving only the real input. The difference wasn't about field *type* — it was that one label-association happened to be ambiguous on this app's markup and the other wasn't. (You could use `getByRole('textbox', ...)` for the email field too, for consistency — it would work the same since that one was never ambiguous.)
+
+---
+
 ## Interview Questions — Page Objects & This Script
 
 **Beginner**

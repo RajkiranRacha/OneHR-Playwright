@@ -18,3 +18,7 @@ auth/*.json
 # Operating system files
 .DS_Store
 Thumbs.db
+
+#learning &setup documents
+docs
+
