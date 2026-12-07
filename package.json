@@ -17,6 +17,7 @@
     "@playwright/test": "^1.65.2"
   },
   "dependencies": {
+    "@openrouter/sdk": "^1.5.185",
     "dotenv": "^18.0.10"
   }
 }
